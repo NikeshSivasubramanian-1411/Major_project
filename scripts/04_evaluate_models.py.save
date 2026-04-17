@@ -1,0 +1,55 @@
+import pandas as pd
+import joblib
+from sklearn.metrics import classification_report, confusion_matrix
+
+# -----------------------------
+# Config
+# -----------------------------
+DATA_PATH = "data/processed/"   # change to CICIDS2017.csv if needed
+RF_MODEL_PATH = "models/random_forest.pkl"
+XGB_MODEL_PATH = "models/xgboost.pkl"
+
+# -----------------------------
+# Load dataset
+# -----------------------------
+print("📊 Loading dataset...")
+df = pd.read_csv(DATA_PATH, low_memory=False)
+
+# Detect label column automatically
+possible_labels = ["label", "Label", "class", "attack_cat", "target"]
+label_col = None
+for col in possible_labels:
+    if col in df.c
+    raise ValueError(f"❌ No label column found! Available columns: {df.columns.tolist()}")
+
+print(f"✅ Using label column: {label_col}")
+
+# Features and target
+X = df.drop(label_col, axis=1)
+y = df[label_col]
+
+# -----------------------------
+# Load Models
+# -----------------------------
+print("📂 Loading saved models...")
+rf = joblib.load(RF_MODEL_PATH)
+xgb = joblib.load(XGB_MODEL_PATH)
+
+# -----------------------------
+# Evaluate Random Forest
+# -----------------------------
+print("\n🌲 Evaluating Random Forest...")
+y_pred_rf = rf.predict(X)
+print(confusion_matrix(y, y_pred_rf))
+print(classification_report(y, y_pred_rf))
+
+# -----------------------------
+# Evaluate XGBoost
+# -----------------------------
+print("\n⚡ Evaluating XGBoost...")
+y_pred_xgb = xgb.predict(X)
+print(confusion_matrix(y, y_pred_xgb))
+print(classification_report(y, y_pred_xgb))
+
+print("\n✅ Evaluation complete!")
+
